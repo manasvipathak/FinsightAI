@@ -1,10 +1,7 @@
-fastapi==0.115.6
-uvicorn==0.34.0
-yfinance==0.2.50
-google-genai==1.5.0
-pydantic==2.10.4
-python-dotenv==1.0.1
-pandas==2.2.3
-cd E:\FinsightAI\backend
-venv\Scripts\activate
-pip freeze > requirements.txt
+fastapi
+uvicorn
+yfinance
+google-genai
+pydantic
+python-dotenv
+pandas
