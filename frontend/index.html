@@ -87,6 +87,7 @@
       <div id="status" class="hidden p-4 rounded-xl bg-slate-900/70 border border-slate-800 text-sm text-slate-300"></div>
 
       <div id="result" class="hidden space-y-6">
+        <!-- Hero Stock Card + Interactive Chart -->
         <section class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800/90 backdrop-blur">
           <div class="flex flex-wrap justify-between items-start gap-4 mb-5">
             <div>
@@ -112,6 +113,7 @@
           <p class="text-[11px] text-slate-500 mt-2">3-month daily closing price trend • Hover over the line to inspect exact dates</p>
         </section>
 
+        <!-- Beginner-Friendly Metric Cards -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
             <div class="text-xs font-medium text-slate-400">Momentum (14-Day RSI)</div>
@@ -135,6 +137,7 @@
           </div>
         </section>
 
+        <!-- Grounded AI "Why Is It Moving?" Brief -->
         <section class="p-6 rounded-2xl bg-gradient-to-br from-emerald-950/30 to-slate-900/80 border border-emerald-500/30">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">
@@ -149,6 +152,31 @@
           </p>
         </section>
 
+        <!-- Plain-English Buy / Sell Decision Checklist -->
+        <section class="p-6 rounded-2xl bg-slate-900/70 border border-slate-700/80">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">
+                Buy / Hold / Caution Checklist
+              </span>
+              <p class="text-[11px] text-slate-400 mt-0.5">Educational rule-based signals derived from live technicals—not financial advice.</p>
+            </div>
+            <span id="signalBadge" class="px-3 py-1 rounded-full text-xs font-bold"></span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-xl bg-emerald-950/20 border border-emerald-500/20">
+              <div class="font-semibold text-emerald-400 mb-2">Green Flags (Reasons People Consider Buying)</div>
+              <ul id="buyFlags" class="space-y-1.5 text-slate-300 list-disc pl-4"></ul>
+            </div>
+            <div class="p-4 rounded-xl bg-rose-950/20 border border-rose-500/20">
+              <div class="font-semibold text-rose-400 mb-2">Red Flags / When to Consider Trimming</div>
+              <ul id="sellFlags" class="space-y-1.5 text-slate-300 list-disc pl-4"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Verified News Headlines -->
         <section class="p-6 rounded-2xl bg-slate-900/50 border border-slate-800">
           <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-4">
             Source Headlines Checked
@@ -289,7 +317,9 @@
   </div>
 
   <script>
-    const API_BASE = "http://127.0.0.1:8000";
+    // For local testing use http://127.0.0.1:8000
+    // After deploying backend on Render, replace this with your live Render URL
+    const API_BASE = "https://finsightai-g2hm.onrender.com";
     let currentTicker = "NVDA";
     let priceChartInstance = null;
 
@@ -454,6 +484,38 @@
           li.textContent = b;
           bulletsEl.appendChild(li);
         });
+
+        // Rule-based Buy / Sell Decision Checklist (grounded in live metrics)
+        const buyFlags = [];
+        const sellFlags = [];
+
+        if (rsi < 35) buyFlags.push(`RSI is low (${rsi}) — stock dropped fast recently and may be near a rebound zone.`);
+        if (m.technicals.above_sma_20) buyFlags.push(`Price (${curr}${m.price}) is above its 20-day average (${curr}${m.technicals.sma_20}) — short-term upward trend.`);
+        if (m.pe_ratio && m.pe_ratio < 22) buyFlags.push(`Reasonable valuation (P/E ${m.pe_ratio}) compared to high-growth peers.`);
+        if (ai.sentiment === "Bullish") buyFlags.push("Latest verified news headlines lean positive.");
+
+        if (rsi > 70) sellFlags.push(`RSI is high (${rsi}) — stock ran up quickly; beginners often avoid chasing peaks.`);
+        if (!m.technicals.above_sma_20) sellFlags.push(`Price (${curr}${m.price}) is below its 20-day average (${curr}${m.technicals.sma_20}) — downward momentum.`);
+        if (m.pe_ratio && m.pe_ratio > 40) sellFlags.push(`High P/E (${m.pe_ratio}) — stock is priced for high growth; earnings misses can cause drops.`);
+        if (ai.sentiment === "Bearish") sellFlags.push("Latest news headlines show caution or negative catalysts.");
+
+        if (!buyFlags.length) buyFlags.push("No strong technical buy trigger yet — consider waiting for clearer momentum.");
+        if (!sellFlags.length) sellFlags.push("No major red flags right now, though normal market swings still apply.");
+
+        document.getElementById("buyFlags").innerHTML = buyFlags.map(f => `<li>${f}</li>`).join("");
+        document.getElementById("sellFlags").innerHTML = sellFlags.map(f => `<li>${f}</li>`).join("");
+
+        const badge = document.getElementById("signalBadge");
+        if (buyFlags.length > sellFlags.length && rsi < 65) {
+          badge.textContent = "Watch / Lean Positive";
+          badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+        } else if (sellFlags.length > buyFlags.length) {
+          badge.textContent = "Caution / Wait";
+          badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40";
+        } else {
+          badge.textContent = "Neutral / Hold Watch";
+          badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40";
+        }
 
         const newsEl = document.getElementById("newsList");
         newsEl.innerHTML = "";
